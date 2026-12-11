@@ -1,12 +1,15 @@
 // 명동 야시장 40개 장문 주제 등록표(한국어 단일 언어, 데이터 기반)
 // 각 slug는 하나의 독립 인덱싱 페이지에 대응하며, 방문 결정·먹거리·주변·쇼핑·동선을 다룹니다.
 
+import { attractionTopics } from './attractions';
+
 export type TopicGroup = 'guides' | 'transport' | 'food' | 'nearby' | 'shopping' | 'routes';
 
 export interface TopicSection {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  ordered?: string[];
   callout?: string;
 }
 
@@ -1962,7 +1965,7 @@ export const TOPICS: Topic[] = [
 ];
 
 export function getTopic(slug: string): Topic | undefined {
-  return TOPICS.find((t) => t.slug === slug);
+  return [...TOPICS, ...attractionTopics].find((t) => t.slug === slug);
 }
 
 export function topicSlugs(): string[] {
