@@ -1,6 +1,6 @@
 ---
 import PlaceInfo from './PlaceInfo.astro';
-import { getPlace, placeMap } from '../data/attractions';
+import { getPlace, originalPlaceVisits, placeMap } from '../data/attractions';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBrand } from '../data/site';
 import { getTopic, type Topic } from '../data/topics';
@@ -13,6 +13,7 @@ const { topic } = Astro.props;
 const groupLabel = TOPIC_GROUP_LABELS[topic.group];
 
 const place = getPlace(topic.slug);
+const originalVisit = originalPlaceVisits[topic.slug];
 const map = place && placeMap(place);
 const image = place?.photo ? `/images/nearby/${place.slug}.webp` : undefined;
 const title = place && topic.h1 === place.name ? withBrand(`${place.name} 방문 가이드`) : withBrand(topic.h1);
@@ -48,10 +49,16 @@ const breadcrumbLd = {
     { '@type': 'ListItem', position: 3, name: topic.h1, item: canonical },
   ],
 };
+const faqs = place ? [
+  ...topic.faqs,
+  { q: '지하철에서 어느 쪽으로 가나요?', a: `접근 경로: ${place.transport}. 목적지 주소는 서울 ${place.address}입니다.` },
+  { q: '같은 이름의 장소를 지도에서 어떻게 구분하나요?', a: `지도에서 ‘${place.name}’과 ‘${place.address}’를 함께 확인하세요. 교통 안내의 지도 링크로 해당 장소를 바로 검색할 수 있습니다.` },
+  { q: '공식 일정이나 예매는 어디에서 확인하나요?', a: `기본 정보의 공식 관람 안내를 열면 ${place.operator}의 안내를 확인할 수 있습니다. ${place.admission}` },
+] : topic.faqs;
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: topic.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 ---
 
@@ -71,7 +78,13 @@ const faqLd = {
 
       {place && (
         <>
-          <p>{place.hours} <a href={map}>지도 및 방문자 리뷰</a></p>
+          <p>{place.hours}</p>
+          <nav class="place-jump" aria-label="방문 안내 바로가기">
+            <a href={map}>지도에서 위치 보기</a>
+            <a href="#visitor-reviews">평점과 후기 보기</a>
+            <a href="#visit-admission">입장료</a>
+            <a href="#visit-transport">교통과 입구</a>
+          </nav>
           <PlaceInfo place={place} />
         </>
       )}
@@ -90,9 +103,22 @@ const faqLd = {
         </section>
       ))}
 
-      {place && (
+      {originalVisit && (
         <>
           <section class="topic-section">
+            <h2>도착부터 관람까지</h2>
+            <ol>{originalVisit.route.map((step) => <li>{step}</li>)}</ol>
+          </section>
+          <section class="topic-section">
+            <h2>사진 포인트</h2>
+            <p>{originalVisit.viewpoint}</p>
+          </section>
+        </>
+      )}
+
+      {place && (
+        <>
+          <section class="topic-section" id="visitor-reviews">
             <h2>방문자 평점과 리뷰</h2>
             <p><a href={map}>Google 지도에서 {place.name} 평점과 방문 후기 보기</a></p>
           </section>
@@ -107,7 +133,7 @@ const faqLd = {
       <section class="topic-section" id="faq">
         <h2>자주 묻는 질문</h2>
         <div class="guide-faq">
-          {topic.faqs.map((f) => (
+          {faqs.map((f) => (
             <details>
               <summary>{f.q}</summary>
               <p>{f.a}</p>
@@ -118,7 +144,7 @@ const faqLd = {
 
       {topic.related.length > 0 && (
         <section class="topic-section" id="related">
-          <h2>함께 보기</h2>
+          <h2>{place ? "주변 명소 더 보기" : "함께 보기"}</h2>
           <div class="related-grid">
             {topic.related.map((slug) => {
               const rel = getTopic(slug);
@@ -146,6 +172,7 @@ const faqLd = {
 </BaseLayout>
 
 <style>
+  .place-jump { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1rem; }
   .prose-page .eyebrow { margin-bottom: .6rem; }
   .prose-page h1 { margin-bottom: .8rem; }
   .topic-updated { color: var(--cyan); font-weight: 800; font-size: .82rem; margin: 0 0 2.2rem; }

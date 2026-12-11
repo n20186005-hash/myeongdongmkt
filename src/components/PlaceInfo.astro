@@ -38,6 +38,21 @@ const { place } = Astro.props;
   <p><a href={place.official}>공식 관람 안내</a></p>
 </section>
 
+<section class="place-section" id="visit-hours">
+  <h2>개방 및 관람 시간</h2>
+  <p>{place.hours}</p>
+</section>
+
+<section class="place-section" id="visit-admission">
+  <h2>입장료와 예약</h2>
+  <p>{place.admission}</p>
+</section>
+
+<section class="place-section" id="visit-transport">
+  <h2>대중교통과 입구</h2>
+  <p>{place.transport}</p>
+</section>
+
 <style>
   .place-section { margin-top: 2.6rem; }
   .place-section h2 { font-size: 1.6rem; letter-spacing: -.02em; margin-bottom: .8rem; }
