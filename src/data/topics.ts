@@ -1786,7 +1786,13 @@ const routesRainyDay: Topic = {
       a: '편의점·매장에서 구입 가능하나 위치는 현장 확인하세요.',
     },
   ],
-  related: ['shopping/underground-market', 'nearby/money-museum', 'nearby/cheonggyecheon'],
+  related: [
+    'nearby/postage-stamp-museum',
+    'nearby/myeongdong-theatre',
+    'shopping/underground-market',
+    'nearby/money-museum',
+    'nearby/cheonggyecheon',
+  ],
 };
 
 const routesFamilyTrip: Topic = {
