@@ -10,6 +10,7 @@ export interface Place {
   official: string;
   hours: string;
   admission: string;
+  guide?: { about: string };
   photo?: {
     alt: string;
     source: string;
@@ -45,6 +46,11 @@ export const attractionTopics: Topic[] = attractions.map((place) => ({
   lead: place.experience,
   updated: '2026.12.11',
   sections: [
+    ...(place.guide ? [
+      { heading: '역사와 배경', paragraphs: [place.guide.background] },
+      { heading: '공간과 관람 포인트', paragraphs: [place.guide.architecture] },
+      { heading: '명동에서 걷는 길', paragraphs: [place.guide.walking] },
+    ] : []),
     { heading: '관람 순서', ordered: place.route },
     { heading: '방문 전 알아둘 점', paragraphs: [place.tip] },
     { heading: '사진 포인트', paragraphs: [place.viewpoint] },
@@ -59,6 +65,7 @@ export const attractionTopics: Topic[] = attractions.map((place) => ({
     { q: '운영 시간은 어떻게 확인하나요?', a: place.hours },
     { q: '어디에서 사진을 찍기 좋은가요?', a: place.viewpoint },
     { q: '출발 전에 무엇을 확인하면 좋나요?', a: place.tip },
+    ...(place.guide?.extraFaq.map(([q, a]) => ({ q, a })) ?? []),
   ],
   related: attractions
     .filter((other) => other.area === place.area && other.slug !== place.slug)
