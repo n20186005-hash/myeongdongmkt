@@ -1,0 +1,49 @@
+---
+import type { Place } from '../data/attractions';
+
+interface Props {
+  place: Place;
+}
+const { place } = Astro.props;
+---
+
+<section class="place-section">
+  <h2>{place.name} 소개 및 관리</h2>
+  <p>관리·운영 안내는 <a href={place.official}>{place.operator}</a>에서 확인할 수 있습니다.</p>
+  {place.photo && (
+    <figure class="place-photo">
+      <img
+        src={`/images/nearby/${place.slug}.webp`}
+        alt={place.photo.alt}
+        width={place.photo.width}
+        height={place.photo.height}
+      />
+      <figcaption>
+        {place.photo.alt} · <a href={place.photo.source}>{place.photo.credit}</a>
+        {place.photo.license && place.photo.licenseUrl && <> · <a href={place.photo.licenseUrl}>{place.photo.license}</a></>}
+      </figcaption>
+    </figure>
+  )}
+</section>
+
+<section class="place-section">
+  <h2>기본 정보</h2>
+  <dl class="place-facts">
+    <dt>주소</dt><dd>서울 {place.address}</dd>
+    <dt>개방 및 관람 시간</dt><dd>{place.hours}</dd>
+    <dt>입장료</dt><dd>{place.admission}</dd>
+    <dt>대중교통</dt><dd>{place.transport}</dd>
+  </dl>
+  <p><a href={place.official}>공식 관람 안내</a></p>
+</section>
+
+<style>
+  .place-section { margin-top: 2.6rem; }
+  .place-section h2 { font-size: 1.6rem; letter-spacing: -.02em; margin-bottom: .8rem; }
+  .place-photo { margin: 1.2rem 0 0; }
+  .place-photo img { display: block; max-width: 100%; height: auto; border-radius: 1rem; }
+  .place-photo figcaption { color: #cbc6d7; margin-top: .55rem; font-size: .88rem; }
+  .place-facts { display: grid; grid-template-columns: minmax(6.5rem, 1fr) 3fr; margin: 0; }
+  .place-facts dt, .place-facts dd { padding: .7rem .5rem; margin: 0; border-bottom: 1px solid var(--line); }
+  .place-facts dt { font-weight: 750; }
+</style>

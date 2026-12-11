@@ -1,4 +1,6 @@
 ---
+import PlaceInfo from './PlaceInfo.astro';
+import { getPlace, placeMap } from '../data/attractions';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBrand } from '../data/site';
 import { getTopic, type Topic } from '../data/topics';
@@ -10,11 +12,14 @@ interface Props {
 const { topic } = Astro.props;
 const groupLabel = TOPIC_GROUP_LABELS[topic.group];
 
-const title = withBrand(topic.h1);
+const place = getPlace(topic.slug);
+const map = place && placeMap(place);
+const image = place?.photo ? `/images/nearby/${place.slug}.webp` : undefined;
+const title = place && topic.h1 === place.name ? withBrand(`${place.name} 방문 가이드`) : withBrand(topic.h1);
 const description = topic.metaDescription;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const homeUrl = Astro.site ? new URL('/', Astro.site).href : '/';
-const clusterUrl = Astro.site ? new URL('/#guides', Astro.site).href : '/#guides';
+const clusterUrl = Astro.site ? new URL(place ? '/nearby/' : '/#guides', Astro.site).href : (place ? '/nearby/' : '/#guides');
 
 // JSON-LD: WebPage(about attraction) + BreadcrumbList + FAQPage
 const webPageLd = {
@@ -24,7 +29,15 @@ const webPageLd = {
   description: topic.metaDescription,
   inLanguage: 'ko-KR',
   url: canonical,
-  about: { '@type': 'TouristAttraction', name: '명동 야시장', url: homeUrl },
+  about: place
+    ? {
+        '@type': 'TouristAttraction',
+        name: place.name,
+        address: { '@type': 'PostalAddress', streetAddress: place.address, addressLocality: '서울', addressCountry: 'KR' },
+        hasMap: map,
+        ...(image && Astro.site ? { image: new URL(image, Astro.site).href } : {}),
+      }
+    : { '@type': 'TouristAttraction', name: '명동 야시장', url: homeUrl },
 };
 const breadcrumbLd = {
   '@context': 'https://schema.org',
@@ -42,7 +55,7 @@ const faqLd = {
 };
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={image}>
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(webPageLd)}></script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)}></script>
@@ -56,6 +69,13 @@ const faqLd = {
       <p class="lead">{topic.lead}</p>
       <p class="topic-updated">최종 자료 확인 · {topic.updated}</p>
 
+      {place && (
+        <>
+          <p>{place.hours} <a href={map}>지도 및 방문자 리뷰</a></p>
+          <PlaceInfo place={place} />
+        </>
+      )}
+
       {topic.sections.map((s) => (
         <section class="topic-section">
           <h2>{s.heading}</h2>
@@ -65,9 +85,24 @@ const faqLd = {
               {s.bullets.map((b) => <li>{b}</li>)}
             </ul>
           )}
+          {s.ordered && <ol>{s.ordered.map((step) => <li>{step}</li>)}</ol>}
           {s.callout && <p class="note">{s.callout}</p>}
         </section>
       ))}
+
+      {place && (
+        <>
+          <section class="topic-section">
+            <h2>방문자 평점과 리뷰</h2>
+            <p><a href={map}>Google 지도에서 {place.name} 평점과 방문 후기 보기</a></p>
+          </section>
+          <section class="topic-section">
+            <h2>교통 안내</h2>
+            <p>서울 {place.address} · {place.transport}</p>
+            <p><a href={map}>{place.name} 지도에서 길 찾기</a></p>
+          </section>
+        </>
+      )}
 
       <section class="topic-section" id="faq">
         <h2>자주 묻는 질문</h2>
@@ -100,6 +135,7 @@ const faqLd = {
       )}
 
       <section class="topic-section">
+        <p><a href="/nearby/">명동 주변 명소 전체 보기</a></p>
         <p class="note">
           본 페이지는 독립 비영리 방문자 정보 안내이며, 명동 야시장 운영 주체 또는 공식 기관과 무관합니다.
           운영 시간·가격·교통 등 변동 정보는 표기된 날짜 기준이며 방문 전 현장 또는 공식 안내로 재확인하세요.
@@ -116,7 +152,7 @@ const faqLd = {
   .topic-section { margin-top: 2.6rem; }
   .topic-section h2 { font-size: 1.6rem; letter-spacing: -.02em; margin-bottom: .8rem; }
   .topic-section p, .topic-section li { color: #cbc6d7; line-height: 1.9; }
-  .topic-section ul { padding-left: 1.2rem; display: grid; gap: .4rem; }
+  .topic-section :is(ul, ol) { padding-left: 1.2rem; display: grid; gap: .4rem; }
   .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
   .related-card { display: flex; flex-direction: column; gap: .4rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 1.1rem; text-decoration: none; background: linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); transition: border-color .2s; }
   .related-card:hover { border-color: rgba(70,230,225,.4); }

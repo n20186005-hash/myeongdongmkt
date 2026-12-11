@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { attractions } from '../../data/attractions';
+import { topicsByGroup } from '../../data/topics';
+
+const areas = [...new Set(attractions.map((item) => item.area))];
+---
+
+<BaseLayout
+  title="명동 주변 명소 | 덕수궁·을지로·남산·종로"
+  description="명동 야시장 전후에 둘러볼 서울 도심 명소를 권역별로 찾아보세요. 궁궐, 미술관, 시장과 공연장의 주소·교통·관람 정보를 안내합니다."
+>
+  <section class="prose-page">
+    <div class="page-shell shell">
+      <h1>명동 주변 명소</h1>
+      <p class="lead">저녁에 명동 야시장에 간다면 낮 일정은 한 권역에 집중하세요. 같은 방향의 궁궐, 시장, 전시를 연결해 걸을 수 있습니다.</p>
+      {areas.map((area) => (
+        <section class="area">
+          <h2>{area}</h2>
+          <ul>
+            {attractions.filter((place) => place.area === area).map((place) => (
+              <li><a href={`/nearby/${place.slug}/`}>{place.name}</a> <span>서울 {place.address}</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section class="area">
+        <h2>명동 야시장과 함께 둘러보기</h2>
+        <ul>
+          {topicsByGroup('nearby').map((topic) => (
+            <li><a href={`/${topic.slug}/`}>{topic.h1}</a></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .area { margin-top: 2.4rem; }
+  .area ul { display: grid; gap: .6rem; padding-left: 1.25rem; }
+  .area span { color: #cbc6d7; font-size: .9rem; }
+</style>
